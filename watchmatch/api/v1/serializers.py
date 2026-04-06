@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 
-from movies.models import Movie, Genre
+from movies.models import Movie, Genre, Country
 from rooms.models import Room, Participant
 
 
@@ -20,8 +20,15 @@ class GenreSerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 
+class CountrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('name',)
+
+
 class MovieSerializer(serializers.ModelSerializer):
     genres = GenreSerializer(many=True, read_only=True)
+    countries = CountrySerializer(many=True, read_only=True)
 
     class Meta:
         model = Movie
@@ -30,6 +37,7 @@ class MovieSerializer(serializers.ModelSerializer):
             'title',
             'original_title',
             'genres',
+            'countries',
             'release_date',
             'adult',
             'vote_average',
@@ -42,6 +50,7 @@ class MovieSerializer(serializers.ModelSerializer):
 class RoomReadSerializer(serializers.ModelSerializer):
     genres = GenreSerializer(many=True, read_only=True)
     participants = serializers.SerializerMethodField(read_only=True)
+    countries = CountrySerializer(many=True, read_only=True)
 
     class Meta:
         model = Room
@@ -51,6 +60,7 @@ class RoomReadSerializer(serializers.ModelSerializer):
             'count_participants',
             'participants',
             'genres',
+            'countries',
             'year_start',
             'year_end',
             'adult',
@@ -66,6 +76,7 @@ class RoomReadSerializer(serializers.ModelSerializer):
 
 class RoomListSerializer(serializers.ModelSerializer):
     genres = GenreSerializer(many=True, read_only=True)
+    countries = CountrySerializer(many=True, read_only=True)
 
     class Meta:
         model = Room
@@ -74,6 +85,7 @@ class RoomListSerializer(serializers.ModelSerializer):
             'name',
             'count_participants',
             'genres',
+            'countries',
             'year_start',
             'year_end',
             'adult',
@@ -88,6 +100,10 @@ class RoomWriteSerializer(serializers.ModelSerializer):
         many=True,
         queryset=Genre.objects.all()
     )
+    countries = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Country.objects.all()
+    )
 
     class Meta:
         model = Room
@@ -97,6 +113,7 @@ class RoomWriteSerializer(serializers.ModelSerializer):
             'count_participants',
             'participants',
             'genres',
+            'countries',
             'year_start',
             'year_end',
             'adult',

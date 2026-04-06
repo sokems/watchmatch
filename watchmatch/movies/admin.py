@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import Genre, Movie
+from .models import Genre, Movie, Country
+
+
+class CountryAdmin(admin.ModelAdmin):
+    list_display = ('iso_3166_1', 'name')
+    search_fields = ('iso_3166_1', 'name')
+    list_display_links = ('iso_3166_1',)
 
 
 class GenreAdmin(admin.ModelAdmin):
@@ -39,3 +45,4 @@ class MovieAdmin(admin.ModelAdmin):
 
 admin.site.register(Genre, GenreAdmin)
 admin.site.register(Movie, MovieAdmin)
+admin.site.register(Country, CountryAdmin)

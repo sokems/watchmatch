@@ -10,7 +10,7 @@ from django.core.cache import cache
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 
-from movies.models import Movie, Genre
+from movies.models import Movie, Genre, Country
 from movies.services import (
     get_movie_tmdb,
     create_and_return_movie,
@@ -36,7 +36,7 @@ class MovieDetailViewSet(mixins.RetrieveModelMixin,
     """
     Получение фильма.
     """
-    queryset = Movie.objects.all()
+    queryset = Movie.objects.all().prefetch_related('genres')
     serializer_class = MovieSerializer
     permission_classes = [IsAuthenticated]
 
@@ -70,7 +70,7 @@ class RoomViewSet(mixins.CreateModelMixin,
                   viewsets.GenericViewSet):
     """Механика комнаты"""
 
-    queryset = Room.objects.all()
+    queryset = Room.objects.all().prefetch_related('genres')
 
     @swagger_auto_schema(
         operation_summary="Список комнат",

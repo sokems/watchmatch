@@ -68,22 +68,26 @@ def create_and_return_movie(data: dict) -> Movie:
 
     Возвращает объект Movie
     """
-    release_date = data.get('release_date') or None
+    poster_path = f"https://image.tmdb.org/t/p/original{data.get('poster_path')}" \
+        if data.get('poster_path') else None
+
+    backdrop_path = f"https://image.tmdb.org/t/p/original{data.get('backdrop_path')}" \
+        if data.get('backdrop_path') else None
+
+    default_data = {
+        'title': data['title'],
+        'original_title': data['original_title'],
+        'adult': data['adult'],
+        'vote_average': data['vote_average'],
+        'overview': data['overview'],
+        'release_date': data.get('release_date'),
+        'poster_path': poster_path,
+        'backdrop_path': backdrop_path,
+    }
 
     movie = Movie.objects.get_or_create(
         id=data['id'],
-        defaults={
-            'title': data['title'],
-            'original_title': data['original_title'],
-            'adult': data['adult'],
-            'vote_average': data['vote_average'],
-            'overview': data['overview'],
-            'release_date': release_date,
-            'poster_path':
-                f"https://image.tmdb.org/t/p/original{data.get('poster_path')}",
-            'backdrop_path':
-                f"https://image.tmdb.org/t/p/original{data.get('backdrop_path')}",
-        }
+        defaults=default_data
     )[0]
 
     return movie
@@ -94,7 +98,7 @@ def get_movies_from_tmdb_by_room(room, count=50) -> list[dict]:
     Возвращает список фильмов из TMDB по фильтрам комнаты.
     - count: сколько фильмов нужно вернуть
     """
-    genre_ids = ",".join(str(g.id) for g in room.genres.all())
+    genre_ids = "|".join(str(g.id) for g in room.genres.all())
     gte = min(room.year_start, room.year_end)
     lte = max(room.year_start, room.year_end)
 
@@ -102,17 +106,30 @@ def get_movies_from_tmdb_by_room(room, count=50) -> list[dict]:
     page = 1
 
     while page <= (count // 20) + 1:
-        url = (
-            "https://api.themoviedb.org/3/discover/movie?"
-            f"api_key={settings.TMDB_API_KEY}&"
-            f"with_genres={genre_ids}&"
-            f"include_adult={str(room.adult).lower()}&"
-            f"vote_average.gte={room.vote_average}&"
-            f"language=ru-RU&"
-            f"primary_release_date.gte={gte}-01-01&"
-            f"primary_release_date.lte={lte}-12-31&"
-            f"page={page}"
-        )
+        if room.countries.exists():
+            url = (
+                "https://api.themoviedb.org/3/discover/movie?"
+                f"api_key={settings.TMDB_API_KEY}&"
+                f"with_genres={genre_ids}&"
+                f"include_adult={str(room.adult).lower()}&"
+                f"vote_average.gte={room.vote_average}&"
+                f"language=ru-RU&"
+                f"primary_release_date.gte={gte}-01-01&"
+                f"primary_release_date.lte={lte}-12-31&"
+                f"page={page}"
+            )
+        else:
+            url = (
+                "https://api.themoviedb.org/3/discover/movie?"
+                f"api_key={settings.TMDB_API_KEY}&"
+                f"with_genres={genre_ids}&"
+                f"include_adult={str(room.adult).lower()}&"
+                f"vote_average.gte={room.vote_average}&"
+                f"language=ru-RU&"
+                f"primary_release_date.gte={gte}-01-01&"
+                f"primary_release_date.lte={lte}-12-31&"
+                f"page={page}"
+            )
 
         response = requests.get(url)
         if response.status_code != 200:

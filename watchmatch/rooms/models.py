@@ -6,8 +6,7 @@ from .validators import (
     validate_vote_average,
     validate_year
 )
-from movies.models import Movie
-
+from movies.models import Movie, Country
 
 User = get_user_model()
 
@@ -40,6 +39,12 @@ class Room(models.Model):
         'movies.Genre',
         related_name='rooms',
         verbose_name='Жанры'
+    )
+    countries = models.ManyToManyField(
+        Country,
+        related_name='rooms',
+        verbose_name='Страны',
+        blank=True,
     )
     year_start = models.PositiveSmallIntegerField(
         verbose_name='Релиз от',

@@ -1,7 +1,7 @@
 from django import forms
 from django.core.validators import ValidationError
 
-from movies.models import Genre
+from movies.models import Genre, Country
 from .models import Room
 
 
@@ -26,7 +26,14 @@ class RoomForm(forms.ModelForm):
         min_value=0,
         max_value=10,
         label='Рейтинг от',
+        help_text='от 0 до 10'
+    )
+    countries = forms.ModelMultipleChoiceField(
+        queryset=Country.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        label='Страна производства',
         required=False,
+        help_text='Необязательное поле'
     )
 
     class Meta:
@@ -39,11 +46,13 @@ class RoomForm(forms.ModelForm):
             'year_end',
             'adult',
             'vote_average',
+            'countries',
         ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['genres'].queryset = Genre.objects.all()
+        self.fields['countries'].queryset = Country.objects.all()
 
 
 class JoinRoomForm(forms.Form):

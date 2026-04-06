@@ -3,6 +3,36 @@ from django.db import models
 from rooms.validators import validate_vote_average
 
 
+class Country(models.Model):
+    """
+    Страна производитель
+
+    Используется для категоризации фильмов и фильтрации
+    при создании комнаты
+    """
+
+    iso_3166_1 = models.CharField(
+        primary_key=True,
+        max_length=3,
+        verbose_name='Сокращение',
+        help_text='По стандарту iso_3166_1'
+    )
+
+    name = models.CharField(
+        max_length=100,
+        verbose_name='Название',
+        blank=True,
+        null=True,
+    )
+
+    class Meta:
+        verbose_name = 'страна'
+        verbose_name_plural = 'Страны'
+
+    def __str__(self):
+        return self.name
+
+
 class Genre(models.Model):
     """
     Жанр фильма.
@@ -67,6 +97,11 @@ class Movie(models.Model):
         related_name='movies',
         verbose_name='Жанр',
         blank=True
+    )
+    countries = models.ManyToManyField(
+        Country,
+        related_name='movies',
+        verbose_name='Страна',
     )
     release_date = models.DateField(
         verbose_name='Дата релиза',
