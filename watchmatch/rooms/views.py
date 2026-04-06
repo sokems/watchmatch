@@ -97,3 +97,25 @@ def list_play_rooms(request):
     }
 
     return render(request, template_name, context)
+
+@login_required
+def exit_room(request, room_id):
+    """Выйти с комнаты"""
+    template_name = 'rooms/list_rooms.html'
+
+    Participant.objects.filter(room_id_id=room_id).delete()
+
+    rooms = Room.objects.filter(participants__name=request.user).distinct()
+
+    participants_dict = {
+        room.id: room.participants.get(name=request.user)
+        for room in rooms
+    }
+
+    context = {
+        'rooms': rooms,
+        'participants_dict': participants_dict
+    }
+
+    return render(request, template_name, context)
+

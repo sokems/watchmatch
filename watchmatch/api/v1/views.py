@@ -10,11 +10,10 @@ from django.core.cache import cache
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 
-from movies.models import Movie, Genre
+from movies.models import Movie, Genre, Country
 from movies.services import (
-    get_movie_tmdb,
-    create_and_return_movie,
-    get_movies_from_tmdb_by_room
+    get_movie,
+    get_movies_by_room
 )
 from rooms.models import Room, Participant
 from .serializers import (
@@ -36,7 +35,7 @@ class MovieDetailViewSet(mixins.RetrieveModelMixin,
     """
     Получение фильма.
     """
-    queryset = Movie.objects.all()
+    queryset = Movie.objects.all().prefetch_related('genres')
     serializer_class = MovieSerializer
     permission_classes = [IsAuthenticated]
 
@@ -54,12 +53,8 @@ class MovieDetailViewSet(mixins.RetrieveModelMixin,
     @action(methods=['get'], detail=False)
     def random(self, request):
         """Получение случайного фильма."""
-        data = get_movie_tmdb()
-        movie = create_and_return_movie(data)
-        genre_ids = data.get('genre_ids', [])
+        movie = get_movie()
 
-        movie.genres.set(Genre.objects.filter(id__in=genre_ids))
-        movie.save()
         serializer = MovieSerializer(movie)
         return Response(data=serializer.data, status=status.HTTP_200_OK)
 
@@ -70,7 +65,7 @@ class RoomViewSet(mixins.CreateModelMixin,
                   viewsets.GenericViewSet):
     """Механика комнаты"""
 
-    queryset = Room.objects.all()
+    queryset = Room.objects.all().prefetch_related('genres')
 
     @swagger_auto_schema(
         operation_summary="Список комнат",
@@ -227,7 +222,7 @@ class RoomViewSet(mixins.CreateModelMixin,
         cache_key = f'movies_for_room_{room.id}'
         movies_list = cache.get(cache_key)
         if not movies_list:
-            movies_list = get_movies_from_tmdb_by_room(room)
+            movies_list = get_movies_by_room(room)
             cache.set(cache_key, movies_list, timeout=60*120)
 
         serializer = SwipeActionSerializer(data=request.data)
@@ -248,16 +243,8 @@ class RoomViewSet(mixins.CreateModelMixin,
                         'message': 'Нет доступных фильмов для этой комнаты.'
                     }
                 )
-            next_data = unwatched[0]
-            next_movie = create_and_return_movie(next_data)
-            next_movie.genres.set(
-                Genre.objects.filter(
-                    id__in=next_data.get(
-                        'genre_ids', []
-                    )
-                )
-            )
-            next_movie.save()
+            next_movie = unwatched[0]
+
             return Response({
                 'next_movie': {
                     'id': next_movie.id,
@@ -269,8 +256,8 @@ class RoomViewSet(mixins.CreateModelMixin,
                 }
             })
 
-        movie_data = get_movie_tmdb(int(movie_id))
-        movie = create_and_return_movie(movie_data)
+        movie = get_movie(int(movie_id))
+
         Swipe.objects.update_or_create(
             participant=participant,
             movie=movie,
@@ -302,7 +289,7 @@ class RoomViewSet(mixins.CreateModelMixin,
             participant=participant,
             room=room
         ).values_list('movie_id', flat=True)
-        unwatched = [m for m in movies_list if m['id'] not in swiped_ids]
+        unwatched = [m for m in movies_list if m.id not in swiped_ids]
 
         if not unwatched:
             return Response(
@@ -312,11 +299,7 @@ class RoomViewSet(mixins.CreateModelMixin,
                 }
             )
 
-        next_data = unwatched[0]
-        next_movie = create_and_return_movie(next_data)
-        genre_ids = next_data.get('genre_ids', [])
-        next_movie.genres.set(Genre.objects.filter(id__in=genre_ids))
-        next_movie.save()
+        next_movie = unwatched[0]
 
         return Response({
             'next_movie': {
