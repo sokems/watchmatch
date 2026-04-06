@@ -98,6 +98,7 @@ def list_play_rooms(request):
 
     return render(request, template_name, context)
 
+
 @login_required
 def exit_room(request, room_id):
     """Выйти с комнаты"""
@@ -118,4 +119,3 @@ def exit_room(request, room_id):
     }
 
     return render(request, template_name, context)
-

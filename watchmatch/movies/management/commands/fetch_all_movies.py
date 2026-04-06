@@ -50,10 +50,11 @@ class Command(BaseCommand):
                     url += (f"primary_release_date.gte={year}-01-01&"
                             f"primary_release_date.lte={year}-12-31&")
 
-
             response = requests.get(url)
             if response.status_code != 200:
-                self.stdout.write(self.style.ERROR(f"Ошибка TMDB: {response.status_code}"))
+                self.stdout.write(self.style.ERROR(
+                    f"Ошибка TMDB: {response.status_code}"
+                ))
                 break
 
             data = response.json()
@@ -67,7 +68,8 @@ class Command(BaseCommand):
             genres_to_create = {}
             country_to_create = {}
             for movie in results:
-                detail_url = f"https://api.themoviedb.org/3/movie/{movie['id']}?api_key={settings.TMDB_API_KEY}&language=ru-RU"
+                detail_url = (f"https://api.themoviedb.org/3/movie/{movie['id']}"
+                              f"?api_key={settings.TMDB_API_KEY}&language=ru-RU")
                 detail_resp = requests.get(detail_url)
                 if detail_resp.status_code != 200:
                     continue
@@ -76,10 +78,14 @@ class Command(BaseCommand):
                 if not detail.get('overview') or not detail.get('poster_path'):
                     continue
 
-                poster_path = f"https://image.tmdb.org/t/p/original{detail.get('poster_path')}" \
+                poster_path = \
+                    (f"https://image.tmdb.org/t/p/original"
+                     f"{detail.get('poster_path')}") \
                     if detail.get('poster_path') else None
 
-                backdrop_path = f"https://image.tmdb.org/t/p/original{detail.get('backdrop_path')}" \
+                backdrop_path = \
+                    (f"https://image.tmdb.org/t/p/original"
+                     f"{detail.get('backdrop_path')}") \
                     if detail.get('backdrop_path') else None
 
                 adult = 1 if detail['adult'] else 0
@@ -99,7 +105,8 @@ class Command(BaseCommand):
                 genre_ids = [d['id'] for d in detail.get('genres', [])]
                 genres_to_create[detail['id']] = genre_ids
 
-                country_ids = [d['iso_3166_1'] for d in detail.get('production_countries', [])]
+                country_ids = \
+                    [d['iso_3166_1'] for d in detail.get('production_countries', [])]
                 country_to_create[detail['id']] = country_ids
 
                 movies_added += 1
@@ -125,9 +132,11 @@ class Command(BaseCommand):
                         continue
 
             with transaction.atomic():
-                Movie.genres.through.objects.bulk_create(relations_to_create, ignore_conflicts=True)
+                Movie.genres.through.objects.bulk_create(
+                    relations_to_create,
+                    ignore_conflicts=True
+                )
             transaction.commit()
-
 
             relations_to_create_2 = []
 
@@ -146,17 +155,25 @@ class Command(BaseCommand):
                         continue
 
             with transaction.atomic():
-                Movie.countries.through.objects.bulk_create(relations_to_create_2, ignore_conflicts=True)
+                Movie.countries.through.objects.bulk_create(
+                    relations_to_create_2,
+                    ignore_conflicts=True
+                )
             transaction.commit()
 
-            self.stdout.write(self.style.SUCCESS(f"Страница {page}/{total_pages} обработана"))
+            self.stdout.write(self.style.SUCCESS(
+                f"Страница {page}/{total_pages} обработана"
+            ))
             page += 1
 
             if stop_pages and page > stop_pages:
-                self.stdout.write(self.style.WARNING(f"Достигнуто ограничение stop_pages={stop_pages}"))
+                self.stdout.write(self.style.WARNING(
+                    f"Достигнуто ограничение stop_pages={stop_pages}"
+                ))
                 break
 
             if page > total_pages:
                 break
 
-        self.stdout.write(self.style.SUCCESS(f"Фильмы успешно добавлены: {movies_added}"))
+        self.stdout.write(self.style.SUCCESS(
+            f"Фильмы успешно добавлены: {movies_added}"))

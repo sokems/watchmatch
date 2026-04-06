@@ -10,7 +10,7 @@ from django.core.cache import cache
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 
-from movies.models import Movie, Genre, Country
+from movies.models import Movie
 from movies.services import (
     get_movie,
     get_movies_by_room

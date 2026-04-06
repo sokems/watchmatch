@@ -10,7 +10,8 @@ class Command(BaseCommand):
     help = "Загружает список стран с TMDB и сохраняет в базу"
 
     def handle(self, *args, **options):
-        url = f"https://api.themoviedb.org/3/configuration/countries?api_key={settings.TMDB_API_KEY}"
+        url = (f"https://api.themoviedb.org/3/configuration/countries"
+               f"?api_key={settings.TMDB_API_KEY}")
         response = requests.get(url)
         data = response.json()
 

@@ -8,7 +8,7 @@ from django.core.cache import cache
 
 from rooms.models import Participant, Room
 from .models import Swipe
-from movies.models import Movie, Genre
+from movies.models import Movie
 from movies.services import (
     get_movies_by_room,
     get_movie

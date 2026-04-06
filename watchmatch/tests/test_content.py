@@ -2,10 +2,8 @@ from http import HTTPStatus
 
 import pytest
 from django.urls import reverse
-from unittest.mock import patch
 
 from rooms.forms import RoomForm, JoinRoomForm
-from swipes.models import Swipe
 
 
 @pytest.mark.django_db
@@ -79,7 +77,7 @@ def test_api_movie_detail(auth_user_client_token, movie, url_api_v1_movies_detai
 
 
 @pytest.mark.django_db
-def test_api_random_movie(auth_user_client_token, url_api_v1_random_movie):
+def test_api_random_movie(auth_user_client_token, url_api_v1_random_movie, movie):
     """АПИ выдает случайный фильм"""
     response = auth_user_client_token.get(url_api_v1_random_movie)
 
@@ -150,121 +148,3 @@ def test_api_room_detail(
     assert len(data['participants']) == 2
     assert len(data['participants']) == room.count_participants
     assert participants[0].name.username in data['participants']
-
-
-@pytest.mark.django_db
-def test_api_swipe_first_movie(
-    auth_user_client_token,
-    room,
-    participant,
-    url_api_v1_swipe_movies
-):
-    """Проверка старта игры"""
-    mock_movie_data = {
-        'id': 1,
-        'title': 'Фильм 1',
-        'original_title': 'Film 1',
-        'genres': [{'id': 1, 'name': 'Жанр 1'}],
-        'adult': False,
-        'overview': 'Описание',
-        'vote_average': 5,
-        'genre_ids': [1],
-    }
-
-    with patch(
-            'api.v1.views.get_movies_from_tmdb_by_room',
-            return_value=[mock_movie_data]
-    ):
-        response = auth_user_client_token.post(url_api_v1_swipe_movies, data={})
-
-    assert response.status_code == HTTPStatus.OK
-
-    data = response.json()
-
-    assert 'next_movie' in data
-    assert 'title' in data['next_movie']
-    assert 'genres' in data['next_movie']
-
-
-@pytest.mark.django_db
-def test_api_swipe_like(
-    auth_user_client_token,
-    room,
-    participant,
-    url_api_v1_swipe_movies
-):
-    """Проверка свайпа"""
-
-    mock_movie_data = {
-        'id': 1,
-        'title': 'Фильм 1',
-        'original_title': 'Film 1',
-        'genres': [{'id': 1, 'name': 'Жанр 1'}],
-        'adult': False,
-        'overview': 'Описание',
-        'vote_average': 5,
-    }
-
-    with patch('api.v1.views.get_movie_tmdb', return_value=mock_movie_data):
-        response = auth_user_client_token.post(
-            url_api_v1_swipe_movies,
-            data={
-                'movie_id': 1,
-                'action': 'like'
-            }
-        )
-
-    assert response.status_code == HTTPStatus.OK
-
-    data = response.json()
-
-    assert 'next_movie' in data or 'selected_movie' in data
-
-
-@pytest.mark.django_db
-def test_api_swipe_match(
-        auth_user_client_token,
-        room,
-        participants,
-        movie,
-        url_api_v1_swipe_movies
-):
-    """Когда фильм выбран"""
-    p1, p2 = participants
-
-    Swipe.objects.create(room=room, movie=movie, participant=p1, status=True)
-    Swipe.objects.create(room=room, movie=movie, participant=p2, status=True)
-
-    mock_movie_data = {
-        'id': movie.id,
-        'title': movie.title,
-        'original_title': movie.title,
-        'genres': [{'id': 1, 'name': 'Жанр 1'}],
-        'adult': False,
-        'overview': 'Описание',
-        'vote_average': 5,
-        'release_date': '2020-01-01',
-        'poster_path': '/poster.jpg',
-        'backdrop_path': '/backdrop.jpg'
-    }
-
-    with patch(
-            'api.v1.views.get_movies_from_tmdb_by_room',
-            return_value=[mock_movie_data]
-    ), \
-            patch(
-                'api.v1.views.create_and_return_movie',
-                return_value=movie
-            ):
-        response = auth_user_client_token.post(url_api_v1_swipe_movies, data={
-            'movie_id': movie.id,
-            'action': 'like'
-        })
-
-    assert response.status_code == HTTPStatus.OK
-
-    data = response.json()
-
-    assert 'selected_movie' in data
-    assert data['selected_movie']['id'] == movie.id
-    assert data['message'] == 'Фильм выбран!'

@@ -49,7 +49,6 @@ def test_pages_access(
         client_fixture,
         url_fixture,
         expected_status,
-        mock_tmdb_list
 ):
     """
     Проверка доступа к страницам для
@@ -78,7 +77,6 @@ def test_detail_movie_access(
         client_fixture,
         movie,
         expected_status,
-        mock_tmdb_movie
 ):
     """
     Проверка доступа к странице фильма:
