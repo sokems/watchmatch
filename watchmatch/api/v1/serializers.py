@@ -23,7 +23,7 @@ class GenreSerializer(serializers.ModelSerializer):
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
-        fields = ('name',)
+        fields = ('iso_3166_1', 'name')
 
 
 class MovieSerializer(serializers.ModelSerializer):

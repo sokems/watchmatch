@@ -38,6 +38,12 @@
                     </form>
                   </div>
                 {% endif %}
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                  <form method="post" action="{% url 'rooms:exit_room' room.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary btn-lg">Выйти с комнаты</button>
+                  </form>
+                </div>
               </div>
             </div>
           </div>

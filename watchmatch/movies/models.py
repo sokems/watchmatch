@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 
 from rooms.validators import validate_vote_average
@@ -80,6 +82,7 @@ class Movie(models.Model):
         verbose_name='TMDB ID',
         help_text='Идентификатор с TMDB API'
     )
+    random_key = models.UUIDField(default=uuid.uuid4, db_index=True)
     title = models.CharField(
         max_length=100,
         verbose_name='Название',

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import datetime
 
 from django.core.exceptions import ValidationError
 
@@ -14,5 +15,8 @@ def validate_vote_average(value: Decimal):
 
 
 def validate_year(value):
-    if value < 0:
-        raise ValidationError('Нельзя указать год до нашей эры')
+    if value < 1800:
+        raise ValidationError('Укажите год не ниже 1800')
+
+    if value > datetime.now().year:
+        raise ValidationError(f'Год не должен быть выше {datetime.now().year}')

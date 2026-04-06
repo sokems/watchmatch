@@ -82,12 +82,13 @@ class Command(BaseCommand):
                 backdrop_path = f"https://image.tmdb.org/t/p/original{detail.get('backdrop_path')}" \
                     if detail.get('backdrop_path') else None
 
+                adult = 1 if detail['adult'] else 0
 
                 movies_to_create.append(Movie(
                     id=detail['id'],
                     title=detail['title'],
                     original_title=detail['original_title'],
-                    adult=detail['adult'],
+                    adult=adult,
                     vote_average=detail['vote_average'],
                     overview=detail['overview'],
                     release_date=detail['release_date'],
@@ -141,7 +142,7 @@ class Command(BaseCommand):
                         relations_to_create_2.append(
                             Movie.countries.through(movie_id=movie.id, country_id=ciso)
                         )
-                    except Genre.DoesNotExist:
+                    except Country.DoesNotExist:
                         continue
 
             with transaction.atomic():

@@ -10,9 +10,8 @@ from rooms.models import Participant, Room
 from .models import Swipe
 from movies.models import Movie, Genre
 from movies.services import (
-    create_and_return_movie,
-    get_movies_from_tmdb_by_room,
-    get_movie_tmdb
+    get_movies_by_room,
+    get_movie
 )
 
 
@@ -66,8 +65,7 @@ def play_room(request, room_id, participant_id):
         movie_id = request.POST.get("movie_id")
         action = request.POST.get("action")
 
-        movie_data = get_movie_tmdb(movie_id=int(movie_id))
-        movie = create_and_return_movie(movie_data)
+        movie = get_movie(movie_id=int(movie_id))
 
         Swipe.objects.update_or_create(
             participant=participant,
@@ -92,7 +90,7 @@ def play_room(request, room_id, participant_id):
     movies_list = cache.get(cache_key)
 
     if not movies_list:
-        movies_list = get_movies_from_tmdb_by_room(room)
+        movies_list = get_movies_by_room(room)
         cache.set(cache_key, movies_list, timeout=60 * 120)
         logger.debug(
             f"Cache updated for room "
@@ -105,7 +103,7 @@ def play_room(request, room_id, participant_id):
     ).values_list('movie_id', flat=True)
 
     unwatched_movies = [
-        m for m in movies_list if m['id'] not in swiped_movie_ids
+        m for m in movies_list if m.id not in swiped_movie_ids
     ]
 
     if not unwatched_movies:
@@ -126,13 +124,7 @@ def play_room(request, room_id, participant_id):
         )
         return render(request, 'swipes/play_room.html', context)
     else:
-        data = unwatched_movies[0]
-        movie = create_and_return_movie(data)
-
-    genre_ids = data.get('genre_ids', [])
-
-    movie.genres.set(Genre.objects.filter(id__in=genre_ids))
-    movie.save()
+        movie = unwatched_movies[0]
 
     context = {
         'room': room,
