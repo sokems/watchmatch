@@ -5,7 +5,7 @@ from django.test.client import Client
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 
-from movies.models import Movie, Genre
+from movies.models import Movie, Genre, Country
 from rooms.models import Room, Participant
 from swipes.models import Swipe
 
@@ -136,6 +136,16 @@ def url_play_room(room, participant):
 
 
 @pytest.fixture
+def url_exit_room(room):
+    return reverse(
+        'rooms:exit_room',
+        kwargs={
+            'room_id': room.pk,
+        }
+    )
+
+
+@pytest.fixture
 def url_api_v1_movies_detail(movie):
     return reverse(
         'api:v1:movies-detail',
@@ -199,6 +209,20 @@ def genres(db):
     return g1, g2
 
 
+# ============== COUNTRIES ================
+
+@pytest.fixture
+def country(db):
+    return Country.objects.create(iso_3166_1='RU', name='Россия')
+
+
+@pytest.fixture
+def countries(db):
+    с1 = Country.objects.create(iso_3166_1='RU', name='Россия')
+    с2 = Country.objects.create(iso_3166_1='US', name='США')
+    return с1, с2
+
+
 # ================= MOVIES =================
 
 @pytest.fixture
@@ -213,37 +237,6 @@ def movie(db, genre):
     )
     movie.genres.add(genre)
     return movie
-
-
-@pytest.fixture
-def mock_tmdb_movie(monkeypatch):
-    def fake_get_movie_tmdb(movie_id):
-        return {
-            'id': movie_id,
-            'title': 'Фильм 1',
-            'original_title': 'Film 1',
-            'genres': [{'id': 1, 'name': 'Жанр 1'}],
-            'adult': False,
-            'overview': 'Описание',
-            'vote_average': 5,
-        }
-    monkeypatch.setattr('movies.views.get_movie_tmdb', fake_get_movie_tmdb)
-
-
-@pytest.fixture
-def mock_tmdb_list(monkeypatch):
-    """Мокаем get_movie_tmdb для list_movies"""
-    def fake_get_movie_tmdb(*args, **kwargs):
-        return {
-            "id": 1,
-            "title": "Фильм 1",
-            "genre_ids": [1],
-            "adult": False,
-            "overview": "Описание",
-            "vote_average": 5,
-            'original_title': 'Film 1',
-        }
-    monkeypatch.setattr("movies.views.get_movie_tmdb", fake_get_movie_tmdb)
 
 
 @pytest.fixture
