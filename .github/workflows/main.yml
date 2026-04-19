@@ -106,8 +106,10 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           script: |
             cd watchmatch
-            sudo docker compose -f docker-compose.production.yml pull
             sudo docker compose -f docker-compose.production.yml down
+            sudo docker container prune -f
+            sudo docker image prune -a -f
+            sudo docker compose -f docker-compose.production.yml pull
             sudo docker compose -f docker-compose.production.yml up -d
             sudo docker compose -f docker-compose.production.yml exec backend python manage.py collectstatic --noinput
   send_message:

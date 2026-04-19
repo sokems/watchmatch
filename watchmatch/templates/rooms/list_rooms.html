@@ -22,7 +22,7 @@
                 <p>
                   <b>Страны:</b>
                   {% for country in room.countries.all %}
-                    {{ country.country_id }}{% if not forloop.last %}, {% endif %}
+                    {{ country.name }}{% if not forloop.last %}, {% endif %}
                   {% empty %}
                   Все
                   {% endfor %}
