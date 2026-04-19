@@ -141,7 +141,6 @@ def test_api_room_detail(
     assert float(data['vote_average']) == room.vote_average
     assert data['is_playing'] == room.is_playing
     assert data['select_movie'] == room.select_movie
-
     assert len(data['participants']) == 2
     assert len(data['participants']) == room.count_participants
     assert participants[0].name.username in data['participants']
