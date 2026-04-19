@@ -231,7 +231,6 @@ def movie(db, genre):
         id=1,
         title='Фильм 1',
         original_title='Film 1',
-        adult=False,
         vote_average=5,
         overview='Описание'
     )
@@ -261,7 +260,6 @@ def room(db, genre):
         count_participants=2,
         year_start=2020,
         year_end=2021,
-        adult=True,
         vote_average=5
     )
     room.genres.add(genre)
@@ -275,7 +273,6 @@ def room_without_participant(db, genre):
         count_participants=1,
         year_start=2020,
         year_end=2021,
-        adult=True,
         vote_average=5
     )
     room.genres.add(genre)
@@ -345,7 +342,6 @@ def form_data_create_room(genre):
         'genres': [genre.id],
         'year_start': 2020,
         'year_end': 2021,
-        'adult': True,
         'vote_average': 5,
     }
 
@@ -359,7 +355,6 @@ def form_data_create_room_valid(genres):
         'genres': [g1.id, g2.id],
         'year_start': 2020,
         'year_end': 2021,
-        'adult': True,
         'vote_average': 5,
     }
 
