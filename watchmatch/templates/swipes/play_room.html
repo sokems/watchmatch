@@ -4,7 +4,7 @@
 <div class="d-flex flex-column align-items-center" style="min-height: 80vh; padding: 50px 0; gap: 15px;">
 
   <!-- Блок с информацией о комнате -->
-  <div class="card p-3 shadow" style="width: 350px;">
+  <div class="card p-3 shadow" style="width: 100%; max-width: 350px;">
     <h3 class="card-title mb-2 text-center">Комната «{{ room.name }}»</h3>
     <div class="room-info" style="text-align: left; line-height: 0.5; font-size: 1rem;">
       <p><b>ID комнаты:</b> {{ room.id }}</p>
@@ -14,13 +14,20 @@
       <p><b>Годы релиза:</b> {% if room.year_start < room.year_end %}{{ room.year_start }} - {{ room.year_end }}
          {% elif room.year_start > room.year_end %}{{ room.year_end }} - {{ room.year_start }}
          {% else %}{{ room.year_start }}{% endif %}</p>
-      <p><b>18+:</b> {% if room.adult %}Да{% else %}Нет{% endif %}</p>
+      <p>
+        <b>Страны:</b>
+        {% for country in room.countries.all %}
+          {{ country.country_id }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+        Все
+        {% endfor %}
+      </p>
       <p><b>Рейтинг:</b> от {{ room.vote_average }}</p>
     </div>
   </div>
   {% if movie %}
   <!-- Блок с фильмом -->
-  <div class="card p-3 shadow" style="width: 480px;">
+  <div class="card p-3 shadow" style="width: 100%; max-width: 480px;">
     <!-- Название и постер по центру -->
     <div class="text-center mb-2">
       <h4 class="mb-2">{{ movie.title }}</h4>
@@ -43,13 +50,13 @@
         {% csrf_token %}
         <input type="hidden" name="movie_id" value="{{ movie.id }}">
         <input type="hidden" name="action" value="dislike">
-        <button class="btn btn-danger btn-lg">Дизлайк</button>
+        <button class="btn btn-danger btn-lg">Не хочу</button>
       </form>
       <form method="post" action="{% url 'swipes:play_room' room.id participant.id %}">
         {% csrf_token %}
         <input type="hidden" name="movie_id" value="{{ movie.id }}">
         <input type="hidden" name="action" value="like">
-        <button class="btn btn-success btn-lg">Лайк</button>
+        <button class="btn btn-success btn-lg">Хочу</button>
       </form>
     </div>
   </div>

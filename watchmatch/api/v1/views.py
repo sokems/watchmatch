@@ -252,7 +252,6 @@ class RoomViewSet(mixins.CreateModelMixin,
                     'genres': [g.name for g in next_movie.genres.all()],
                     'release_date': next_movie.release_date,
                     'vote_average': next_movie.vote_average,
-                    'adult': next_movie.adult
                 }
             })
 
@@ -308,6 +307,5 @@ class RoomViewSet(mixins.CreateModelMixin,
                 'genres': [g.name for g in next_movie.genres.all()],
                 'release_date': next_movie.release_date,
                 'vote_average': next_movie.vote_average,
-                'adult': next_movie.adult
             }
         })
