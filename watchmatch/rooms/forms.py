@@ -44,7 +44,6 @@ class RoomForm(forms.ModelForm):
             'genres',
             'year_start',
             'year_end',
-            'adult',
             'vote_average',
             'countries',
         ]

@@ -71,7 +71,6 @@ def test_api_movie_detail(auth_user_client_token, movie, url_api_v1_movies_detai
     assert data['original_title'] == movie.original_title
     assert isinstance(data['genres'], list)
     assert data['genres'][0]['name'] == 'Жанр 1'
-    assert data['adult'] == movie.adult
     assert float(data['vote_average']) == movie.vote_average
     assert data['overview'] == movie.overview
 
@@ -113,7 +112,6 @@ def test_api_rooms_list(
     assert data[0]['genres'][0]['name'] == 'Жанр 1'
     assert data[0]['year_start'] == room.year_start
     assert data[0]['year_end'] == room.year_end
-    assert data[0]['adult'] == room.adult
     assert float(data[0]['vote_average']) == room.vote_average
     assert data[0]['is_playing'] == room.is_playing
     assert data[0]['select_movie'] == room.select_movie
@@ -140,11 +138,9 @@ def test_api_room_detail(
     assert data['genres'][0]['name'] == 'Жанр 1'
     assert data['year_start'] == room.year_start
     assert data['year_end'] == room.year_end
-    assert data['adult'] == room.adult
     assert float(data['vote_average']) == room.vote_average
     assert data['is_playing'] == room.is_playing
     assert data['select_movie'] == room.select_movie
-
     assert len(data['participants']) == 2
     assert len(data['participants']) == room.count_participants
     assert participants[0].name.username in data['participants']

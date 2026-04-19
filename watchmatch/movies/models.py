@@ -139,6 +139,12 @@ class Movie(models.Model):
         help_text='Открытый источник к фону по фильму',
         null=True
     )
+    vote_count = models.IntegerField(
+        verbose_name='Количество оценок',
+        help_text='Количество оценок на TMDB',
+        null=True,
+        default=None
+    )
 
     class Meta:
         verbose_name = 'фильм'

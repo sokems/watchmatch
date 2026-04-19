@@ -39,7 +39,6 @@ class MovieSerializer(serializers.ModelSerializer):
             'genres',
             'countries',
             'release_date',
-            'adult',
             'vote_average',
             'overview',
             'poster_path',
@@ -63,7 +62,6 @@ class RoomReadSerializer(serializers.ModelSerializer):
             'countries',
             'year_start',
             'year_end',
-            'adult',
             'vote_average',
             'is_playing',
             'select_movie'
@@ -88,7 +86,6 @@ class RoomListSerializer(serializers.ModelSerializer):
             'countries',
             'year_start',
             'year_end',
-            'adult',
             'vote_average',
             'is_playing',
             'select_movie'
@@ -116,7 +113,6 @@ class RoomWriteSerializer(serializers.ModelSerializer):
             'countries',
             'year_start',
             'year_end',
-            'adult',
             'vote_average',
             'is_playing',
             'select_movie'

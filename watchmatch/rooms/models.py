@@ -59,6 +59,8 @@ class Room(models.Model):
     )
     adult = models.BooleanField(
         verbose_name='18+',
+        blank=True,
+        null=True,
     )
     vote_average = models.DecimalField(
         max_digits=4,

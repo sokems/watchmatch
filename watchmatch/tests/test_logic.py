@@ -30,7 +30,6 @@ def test_auth_user_can_create_room(auth_user_client, genre, url_create_room):
         'genres': [genre.id],
         'year_start': 2000,
         'year_end': 2020,
-        'adult': False,
         'vote_average': 7,
     })
 
@@ -107,7 +106,6 @@ def test_api_auth_user_can_create_room(
         'genres': [genre.id],
         'year_start': 2000,
         'year_end': 2020,
-        'adult': False,
         'vote_average': 7,
     })
 
